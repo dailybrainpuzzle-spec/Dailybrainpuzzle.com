@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Brain Puzzle - 300+ Riddles</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        .rtl { direction: rtl; }
+        body { background: #f0f4f8; font-family: 'Inter', sans-serif; overflow-x: hidden; }
+        .winner-glow { animation: winnerPulse 0.8s infinite alternate; border-color: #10b981 !important; background: #ecfdf5 !important; transform: scale(1.02); box-shadow: 0 0 20px rgba(16, 185, 129, 0.4); }
+        @keyframes winnerPulse { from { box-shadow: 0 0 10px rgba(16, 185, 129, 0.4); } to { box-shadow: 0 0 25px rgba(16, 185, 129, 0.7); } }
+        .shake { animation: shake 0.4s ease-in-out; }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+        #progress-bar { transition: width 3s linear; }
+        .glass-card { background: white; border-radius: 32px; border: 4px solid #e2e8f0; }
+        #game-card { transition: opacity 0.3s ease; }
+        .fade-out { opacity: 0; }
+        .page-modal { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.9); z-index: 100; backdrop-filter: blur(8px); overflow-y: auto; padding: 20px; }
+        .modal-content { background: white; max-width: 600px; margin: 40px auto; border-radius: 24px; padding: 32px; position: relative; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <audio id="snd-tick" src="https://www.soundjay.com/buttons/sounds/button-20.mp3"></audio>
+    <audio id="snd-correct" src="https://www.soundjay.com/misc/sounds/bell-ringing-05.mp3"></audio>
+    <audio id="snd-wrong" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+    <div class="fixed top-6 left-6 z-50">
+        <button onclick="toggleMenu()" class="p-3 bg-white border-2 border-slate-200 rounded-2xl shadow-sm active:scale-95 transition-all">
+            <svg class="w-6 h-6 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        </button>
+    </div>
+
+    <div id="side-menu" class="fixed inset-0 bg-slate-900/40 z-[60] backdrop-blur-sm hidden transition-all" onclick="toggleMenu()">
+        <div class="absolute left-0 top-0 h-full w-64 bg-white p-8 shadow-2xl" onclick="event.stopPropagation()">
+            <h2 class="font-black text-xl mb-8 text-blue-600">MENU</h2>
+            <nav class="flex flex-col gap-6 font-bold text-slate-600">
+                <button onclick="location.reload()" class="text-left hover:text-blue-600">New Game</button>
+                <button onclick="showPage('about')" class="text-left hover:text-blue-600">About Us</button>
+                <button onclick="showPage('privacy')" class="text-left hover:text-blue-600">Privacy Policy</button>
+                <button onclick="showPage('terms')" class="text-left hover:text-blue-600">Terms & Conditions</button>
+            </nav>
+        </div>
+    </div>
+
+    <div class="max-w-md mx-auto px-6 py-8 min-h-screen flex flex-col">
+        <header class="flex justify-end items-center mb-6">
+            <h1 class="font-black text-2xl tracking-tighter text-blue-600 absolute left-1/2 -translate-x-1/2 whitespace-nowrap">DAILY<span class="text-slate-900">BRAIN</span></h1>
+            <div class="w-10"></div>
+        </header>
+
+        <div class="w-full flex justify-center mb-6">
+            <script type="text/javascript">
+                atOptions = { 'key' : 'a07fd1a3c49daa61a7a99d076c43aeeb', 'format' : 'iframe', 'height' : 50, 'width' : 320, 'params' : {} };
+            </script>
+            <script type="text/javascript" src="https://www.highperformanceformat.com/a07fd1a3c49daa61a7a99d076c43aeeb/invoke.js"></script>
+        </div>
+
+        <main id="game-card" class="glass-card p-6 relative shadow-2xl shadow-blue-100">
+            <div class="flex items-center justify-between mb-6">
+                <div class="flex-1 h-3 bg-slate-100 rounded-full overflow-hidden p-0.5 border border-slate-200 mr-4">
+                    <div id="progress-bar" class="h-full bg-blue-500 rounded-full w-0"></div>
+                </div>
+                <span id="q-counter" class="text-[10px] font-black text-blue-600 uppercase tracking-tighter"></span>
+            </div>
+            <div class="text-center py-4">
+                <p id="question" class="text-xl md:text-2xl font-extrabold text-slate-900 leading-tight"></p>
+            </div>
+            <div id="options-box" class="grid grid-cols-1 gap-3 mt-8"></div>
+            
+            <div id="suspense-msg" class="hidden absolute inset-0 bg-white/95 rounded-[28px] flex flex-col items-center justify-center z-20">
+                <div class="w-16 h-16 border-8 border-blue-50 border-t-blue-600 rounded-full animate-spin"></div>
+                <p class="mt-4 font-black text-blue-600 tracking-widest text-[10px] animate-pulse uppercase">Locking Answer...</p>
+            </div>
+        </main>
+
+        <div class="w-full flex justify-center mt-6">
+            <script type="text/javascript">
+                atOptions = { 'key' : 'a07fd1a3c49daa61a7a99d076c43aeeb', 'format' : 'iframe', 'height' : 50, 'width' : 320, 'params' : {} };
+            </script>
+            <script type="text/javascript" src="https://www.highperformanceformat.com/a07fd1a3c49daa61a7a99d076c43aeeb/invoke.js"></script>
+        </div>
+
+        <div class="mt-auto pt-6 pb-4">
+            <button onclick="share()" class="w-full bg-[#25D366] text-white font-black py-4 rounded-2xl shadow-lg flex items-center justify-center gap-3 active:scale-95 transition-all">
+                <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+                <span>SHARE ON WHATSAPP</span>
+            </button>
+        </div>
+    </div>
+
+    <div id="page-about" class="page-modal"><div class="modal-content"><button onclick="closeModal()" class="absolute top-4 right-6 font-bold text-slate-400">✕</button><h2 class="text-2xl font-black text-blue-600 mb-4">About Us</h2><p class="text-slate-600 text-sm">300+ Daily Puzzles to keep your brain sharp!</p></div></div>
+    <div id="page-privacy" class="page-modal"><div class="modal-content"><button onclick="closeModal()" class="absolute top-4 right-6 font-bold text-slate-400">✕</button><h2 class="text-2xl font-black text-blue-600 mb-4">Privacy</h2><p class="text-slate-600 text-sm">We don't store your data.</p></div></div>
+
+    <script>
+        const rawData = [
+            // [Initial puzzles remain...]
+            { q: "What flies without wings?", a: "Time", o: ["Birds", "Time", "Clouds", "Wind"] },
+            { q: "The more you take, the bigger it gets. What is it?", a: "A hole", o: ["Age", "A hole", "Money", "Knowledge"] },
+            { q: "What room has no doors or windows?", a: "A mushroom", o: ["Attic", "A mushroom", "Cave", "Vault"] },
+            { q: "What grows even when it is not alive?", a: "Hair and nails", o: ["Rocks", "Hair and nails", "Shadow", "River"] },
+            { q: "What speaks without a mouth?", a: "Echo", o: ["Radio", "Echo", "Eyes", "Wind"] },
+            { q: "What burns even in water?", a: "Oil", o: ["Paper", "Wood", "Oil", "Ice"] },
+            { q: "What has a head but no brain?", a: "A nail", o: ["Snake", "Matchstick", "A nail", "Coin"] },
+            { q: "What walks on four legs in the morning, two at noon, and three in the evening?", a: "A human", o: ["Monkey", "Cat", "A human", "Dog"] },
+            { q: "The more you fill it, the lighter it becomes. What is it?", a: "A balloon", o: ["Bucket", "Bottle", "A balloon", "Bag"] },
+            { q: "What writes without hands?", a: "A pen", o: ["A pen", "Wind", "A student", "A printer"] },
+            { q: "What works only when it is broken?", a: "An egg", o: ["A clock", "An egg", "A door", "Glass"] },
+            { q: "What has a face but no eyes?", a: "A clock", o: ["A book", "A mirror", "A clock", "A ghost"] },
+            { q: "What comes but never goes back?", a: "Time", o: ["Water", "Sunlight", "Time", "Smoke"] },
+            { q: "What tells the truth without speaking?", a: "A mirror", o: ["A book", "A mirror", "A judge", "A scale"] },
+            { q: "What moves but has no legs?", a: "A clock", o: ["A snake", "A clock", "A car", "River"] },
+            { q: "What lives without eating or drinking?", a: "Fire", o: ["Plants", "Fire", "Ghosts", "Stones"] },
+            { q: "What gets wet while drying?", a: "A towel", o: ["Sponge", "A towel", "Soap", "Cloud"] },
+            { q: "What has a mouth but cannot speak?", a: "A river", o: ["A bottle", "A river", "A mountain", "A cave"] },
+            { q: "What goes up but never comes down?", a: "Age", o: ["Smoke", "Rain", "Age", "Balloon"] },
+            { q: "What grows bigger the more you cut it?", a: "A shadow", o: ["Hair", "Tree", "A shadow", "Cake"] },
+            { q: "Which day never comes?", a: "Tomorrow", o: ["Friday", "Yesterday", "Tomorrow", "Holiday"] },
+            { q: "What can be seen in darkness but not in light?", a: "Stars", o: ["Sun", "Colors", "Stars", "Shadow"] },
+            { q: "What breaks without making a sound?", a: "A promise", o: ["Glass", "Ice", "A promise", "Mirror"] },
+            { q: "What becomes smaller when you talk about it?", a: "A secret", o: ["Distance", "A secret", "A problem", "Silence"] },
+            { q: "What is everywhere but invisible?", a: "Air", o: ["Wifi", "God", "Air", "Sound"] },
+            { q: "What has a head and tail but no body?", a: "A coin", o: ["Snake", "A coin", "Comet", "Rope"] },
+            { q: "What keeps running but never stops?", a: "Time", o: ["Water", "Time", "Wind", "Fan"] },
+            { q: "What sees without eyes?", a: "The mind", o: ["The mind", "Camera", "Mirror", "Bat"] },
+            { q: "What only moves forward?", a: "Age", o: ["Age", "River", "Car", "Arrow"] },
+            { q: "What has weight but no mass?", a: "A shadow", o: ["Smoke", "A shadow", "Light", "Wind"] },
+            { q: "What rises but never falls?", a: "Smoke", o: ["Sun", "Smoke", "Plane", "Price"] },
+            { q: "What does everyone have but no one can see?", a: "The future", o: ["Soul", "The future", "Bones", "Thoughts"] },
+            { q: "What word becomes wrong when you say it?", a: "Silence", o: ["Mistake", "Silence", "False", "Wrong"] },
+            { q: "What opens without a key?", a: "A password", o: ["A door", "A password", "Eyes", "Book"] },
+            { q: "What travels the most?", a: "Money", o: ["Light", "Money", "Sound", "Wind"] },
+            { q: "What changes color but stays the same object?", a: "Traffic lights", o: ["Chameleon", "Traffic lights", "Fruit", "Sky"] },
+            { q: "What arrives first and leaves last?", a: "A leader", o: ["Light", "A leader", "Sun", "Shadow"] },
+            { q: "What works only when it is closed?", a: "A door", o: ["A book", "A door", "Eyes", "A zipper"] },
+            { q: "What answers without speaking?", a: "A phone", o: ["A book", "A phone", "A mirror", "A bell"] },
+            { q: "What increases only when shared?", a: "Knowledge", o: ["Money", "Food", "Knowledge", "Cloth"] },
+            { q: "What has a shadow but no body?", a: "A cloud", o: ["Smoke", "A cloud", "Light", "Ghost"] },
+            { q: "What can you see only behind you?", a: "The past", o: ["Future", "The past", "Shadow", "Road"] },
+            { q: "What cries without eyes?", a: "Clouds (rain)", o: ["Wind", "Clouds (rain)", "Baby", "Ghost"] },
+            { q: "What has taste but no tongue?", a: "Medicine", o: ["Apple", "Medicine", "Water", "Ice"] },
+            { q: "What teaches without speaking?", a: "Experience", o: ["Teacher", "Experience", "Nature", "Books"] },
+            { q: "What comes but never stays?", a: "Time", o: ["Rain", "Time", "Wind", "Guests"] },
+            { q: "What holds without hands?", a: "The mind", o: ["A bag", "The mind", "A box", "Glue"] },
+            { q: "What breaks when you name it?", a: "Silence", o: ["Glass", "Silence", "A promise", "Ice"] },
+            { q: "What do you get only once?", a: "Life", o: ["Money", "Life", "Birthday", "Success"] },
+            { q: "What grows in size but not in weight?", a: "A shadow", o: ["A tree", "A shadow", "A child", "A balloon"] },
+            { q: "What works without a battery?", a: "The brain", o: ["Solar watch", "Mechanical clock", "The brain", "Windmill"] },
+            { q: "What becomes more visible the more you hide it?", a: "A lie", o: ["Truth", "A lie", "Money", "Treasure"] },
+            { q: "What changes every day but remains the same?", a: "The date", o: ["Weather", "Clothing", "The date", "Mind"] },
+            { q: "What is made to be broken?", a: "Glass", o: ["A promise", "A record", "Glass", "Rules"] },
+            { q: "What listens but never speaks?", a: "An ear", o: ["A wall", "An ear", "Microphone", "Dog"] },
+            { q: "What writes without ink?", a: "Memory", o: ["Keyboard", "Memory", "Pencil", "Wind"] },
+            { q: "What does not move but makes others move?", a: "The mind", o: ["A car", "The mind", "A road", "Engine"] },
+            { q: "What can be seen but not caught?", a: "Smoke", o: ["Smoke", "Wind", "Rain", "Shadow"] },
+            { q: "What has a neck but no head?", a: "A bottle", o: ["Guitar", "A bottle", "Snake", "Shirt"] },
+            { q: "What shines only at night?", a: "Stars", o: ["Sun", "Flashlight", "Stars", "Eyes"] },
+            { q: "What grows without soil?", a: "Hair", o: ["Plants", "Hair", "Mushrooms", "Moss"] },
+            { q: "What becomes better with age?", a: "Memories", o: ["Milk", "Clothes", "Memories", "Fruit"] },
+            { q: "What goes everywhere but never moves?", a: "A road", o: ["Car", "Wind", "A road", "Map"] },
+            { q: "What has a mouth but does not eat?", a: "A river", o: ["Bottle", "A river", "Cave", "Mountain"] },
+            { q: "What runs out first?", a: "Patience", o: ["Money", "Patience", "Water", "Fuel"] },
+            { q: "What makes noise without speaking?", a: "An alarm", o: ["A ghost", "An alarm", "Radio", "Wind"] },
+            { q: "What is always running?", a: "Time", o: ["A marathoner", "Water", "Time", "Engine"] },
+            { q: "What changes meaning with tone?", a: "Words", o: ["Music", "Words", "Silence", "Colors"] },
+            { q: "What works only after breaking?", a: "An egg", o: ["Rules", "An egg", "A machine", "Glass"] },
+            { q: "What lives without breathing?", a: "Fire", o: ["Ghosts", "Fire", "Stones", "Shadow"] },
+            { q: "What exists only when told?", a: "A story", o: ["A dream", "A story", "A secret", "News"] },
+            { q: "What falls without getting hurt?", a: "Rain", o: ["Snow", "Rain", "Leaves", "A rock"] },
+            { q: "What has weight but no shape?", a: "A shadow", o: ["Water", "Smoke", "A shadow", "Gas"] },
+            { q: "What is always ahead of you?", a: "Tomorrow", o: ["Yesterday", "The road", "Tomorrow", "Success"] },
+            { q: "What hurts without touching?", a: "Words", o: ["Fire", "Words", "Ice", "Wind"] },
+            { q: "What shows everything but sees nothing?", a: "A mirror", o: ["A lens", "A camera", "A mirror", "A window"] },
+            { q: "What changes meaning by color?", a: "Signals", o: ["Paint", "Signals", "Fruits", "Sky"] },
+            { q: "What grows when shared?", a: "Happiness", o: ["Money", "Cake", "Happiness", "Pain"] },
+            { q: "What catches lies without speaking?", a: "Eyes", o: ["A lie detector", "Eyes", "The mind", "Ears"] },
+            { q: "What melts while giving light?", a: "A candle", o: ["Ice", "A candle", "Snow", "Metal"] },
+            { q: "What moves in only one direction?", a: "Time", o: ["A car", "River", "Time", "Wind"] },
+            { q: "What gets tired first?", a: "The mind", o: ["Legs", "Hands", "The mind", "Heart"] },
+            { q: "What breaks silently?", a: "A heart", o: ["Glass", "A heart", "A promise", "Ice"] },
+            { q: "What stays with you but cannot be seen?", a: "Luck", o: ["Shadow", "Soul", "Luck", "Air"] },
+            { q: "What sinks without water?", a: "Paper", o: ["Stone", "Paper", "Weight", "Sun"] },
+            { q: "What increases but weighs nothing?", a: "Age", o: ["Knowledge", "Age", "Size", "Wealth"] },
+            { q: "What answers every question?", a: "Google", o: ["Teacher", "Father", "Google", "Book"] },
+            { q: "What do you get by giving?", a: "Respect", o: ["Money", "Respect", "Nothing", "Knowledge"] },
+            { q: "What dreams without sleeping?", a: "The mind", o: ["The mind", "Daydreamer", "Ghost", "Computer"] },
+            { q: "What is always coming but never arrives?", a: "The future", o: ["The mailman", "The future", "Tomorrow", "Success"] },
+            { q: "What has hands but cannot clap?", a: "A clock", o: ["A statue", "A clock", "A baby", "A chair"] },
+            { q: "What has keys but opens no locks?", a: "A keyboard", o: ["A janitor", "A map", "A keyboard", "A piano"] },
+            { q: "What has a heart but no organs?", a: "A deck of cards", o: ["A tree", "A statue", "A deck of cards", "An artichoke"] },
+            { q: "What can travel around the world while staying in one corner?", a: "A stamp", o: ["A plane", "A stamp", "The wind", "The internet"] },
+            { q: "What has an eye but cannot see?", a: "A needle", o: ["A storm", "A needle", "A potato", "A hurricane"] },
+            { q: "What has a spine but no bones?", a: "A book", o: ["A jellyfish", "A book", "A cactus", "A snake"] },
+            { q: "What gets sharper the more you use it?", a: "Your mind", o: ["A knife", "Your mind", "A pencil", "A blade"] },
+            { q: "What has many teeth but cannot bite?", a: "A comb", o: ["A saw", "A comb", "A zipper", "A gear"] },
+            { q: "What can fill a room but takes up no space?", a: "Light", o: ["Sound", "Air", "Light", "Smell"] },
+            { q: "What has legs but doesn’t walk?", a: "A table", o: ["A chair", "A table", "A bed", "A compass"] },
+            { q: "What has a ring but no finger?", a: "A bell", o: ["A phone", "A planet", "A bell", "A box"] },
+            { q: "What has words but never speaks?", a: "A book", o: ["A book", "A sign", "A computer", "A ghost"] },
+            { q: "What gets bigger when more is taken away?", a: "A hole", o: ["Debt", "A hole", "Stress", "Age"] },
+            { q: "What has a bed but never sleeps?", a: "A river", o: ["A hospital", "A river", "A garden", "A truck"] },
+            { q: "What has a face and two hands but no arms or legs?", a: "A clock", o: ["A watch", "A clock", "A statue", "A compass"] },
+            { q: "What can you catch but not throw?", a: "A cold", o: ["A ball", "A cold", "A plane", "A fish"] },
+            { q: "What is full of holes but still holds water?", a: "A sponge", o: ["A net", "A sponge", "A sieve", "A bucket"] },
+            { q: "What has ears but cannot hear?", a: "Corn", o: ["A statue", "Corn", "A wall", "Headphones"] },
+            { q: "What can be cracked, made, told, and played?", a: "A joke", o: ["An egg", "A joke", "A record", "A story"] },
+            { q: "What goes up when rain comes down?", a: "An umbrella", o: ["Smoke", "An umbrella", "Mud", "Temperature"] },
+            { q: "What is easy to lift but hard to throw?", a: "A feather", o: ["A ball", "A feather", "A rock", "A leaf"] },
+            { q: "What has a bark but no bite?", a: "A tree", o: ["A dog", "A tree", "A seal", "A log"] },
+            { q: "What can you keep after giving it to someone?", a: "Your word", o: ["A secret", "Your word", "Advice", "A gift"] },
+            { q: "What has cities, rivers, and roads but no houses?", a: "A map", o: ["A globe", "A map", "A dream", "A painting"] },
+            { q: "What is so fragile that saying its name breaks it?", a: "Silence", o: ["Glass", "Silence", "A promise", "A bubble"] },
+            { q: "What has an eye but cannot blink?", a: "A storm", o: ["A needle", "A storm", "A potato", "A camera"] },
+            { q: "What can be broken but never held?", a: "A promise", o: ["Glass", "A promise", "Silence", "Ice"] },
+            { q: "What gets wetter the more it dries?", a: "A towel", o: ["A sponge", "A towel", "Soap", "Cloud"] },
+            { q: "What has no life but can die?", a: "A battery", o: ["A plant", "A battery", "A fire", "A language"] },
+            { q: "What can you hear but not see or touch?", a: "A voice", o: ["Wind", "A voice", "Music", "A ghost"] },
+            { q: "What has many rings but no fingers?", a: "A tree", o: ["A phone", "A tree", "A planet", "A circus"] },
+            { q: "What has one head, one foot, and four legs?", a: "A bed", o: ["A table", "A bed", "A chair", "A horse"] },
+            { q: "What is always old and sometimes new?", a: "The moon", o: ["The moon", "The newspaper", "A car", "A joke"] },
+            { q: "What can be seen once in a minute, twice in a moment, and never in a thousand years?", a: "The letter M", o: ["A ghost", "The letter M", "Stars", "Shadow"] },
+            { q: "What has a lot of eyes but cannot see?", a: "A potato", o: ["A storm", "A potato", "A net", "A peacock"] },
+            { q: "What is lighter than a feather but cannot be held for long?", a: "Breath", o: ["Breath", "Smoke", "Cotton", "Air"] },
+            { q: "What can be measured but has no length, width, or height?", a: "Time", o: ["Weight", "Time", "Speed", "Heat"] },
+            { q: "What has no shadow?", a: "Darkness", o: ["Ghost", "Light", "Darkness", "Air"] },
+            { q: "What is always hungry and must be fed?", a: "Fire", o: ["A baby", "Fire", "A monster", "An engine"] },
+            { q: "What has a back but no front?", a: "A chair", o: ["A book", "A chair", "A mountain", "A road"] },
+            { q: "What comes once in a year, twice in a week, but never in a day?", a: "The letter E", o: ["Birthday", "The letter E", "Holiday", "Stars"] },
+            { q: "What can run but never walks, has a mouth but never talks?", a: "A river", o: ["A car", "A river", "A clock", "A ghost"] },
+            { q: "What has no weight but can be heavy?", a: "Guilt", o: ["Cloud", "Guilt", "Smoke", "Air"] },
+            { q: "What has a head but never weeps, a bed but never sleeps?", a: "A river", o: ["A mountain", "A river", "A hospital", "A baby"] },
+            { q: "What gets shorter the longer it stands?", a: "A candle", o: ["A pencil", "A candle", "A tree", "A man"] },
+            { q: "What has no legs but can dance?", a: "Fire", o: ["A leaf", "Fire", "Smoke", "A ghost"] },
+            { q: "What has an end but no start?", a: "A rope", o: ["A circle", "A rope", "A story", "Time"] },
+            { q: "What belongs to you but others use it more than you?", a: "Your name", o: ["Your money", "Your name", "Your phone", "Your car"] },
+            { q: "What has many needles but does not sew?", a: "A pine tree", o: ["A cactus", "A pine tree", "A porcupine", "A clock"] },
+            { q: "What can be lost but never stolen?", a: "Time", o: ["Money", "Time", "Knowledge", "Success"] },
+            { q: "What has a lot of keys but cannot open a door?", a: "A piano", o: ["A keyboard", "A map", "A piano", "A janitor"] },
+            { q: "What has no sound but can be loud?", a: "Thoughts", o: ["Silence", "Thoughts", "Light", "Ghost"] },
+            { q: "What is always moving but never leaves its place?", a: "Time", o: ["A clock", "Time", "A river", "A fan"] },
+            { q: "What can be broken by a single word?", a: "Silence", o: ["Trust", "Silence", "Glass", "Ice"] },
+            { q: "What is full of holes but still strong?", a: "A net", o: ["A sponge", "A net", "A sieve", "A fabric"] },
+            { q: "What can be sharp without edges?", a: "Wit", o: ["A knife", "Wit", "A pencil", "A thorn"] },
+            { q: "What can be shared but not divided?", a: "Happiness", o: ["Money", "Cake", "Happiness", "Time"] },
+            { q: "What can be felt but not touched?", a: "Emotions", o: ["Wind", "Emotions", "Heat", "Light"] },
+            { q: "What disappears the moment you say its name?", a: "Silence", o: ["Secret", "Silence", "Ghost", "Shadow"] },
+            { q: "What has no voice but tells a story?", a: "A photograph", o: ["A book", "A photograph", "A movie", "A statue"] },
+            { q: "What comes down but never goes up?", a: "Rain", o: ["Snow", "Rain", "Leaves", "Prices"] },
+            { q: "What grows when you feed it and dies when you water it?", a: "Fire", o: ["A plant", "Fire", "A monster", "Shadow"] },
+            { q: "What is always behind you but cannot be seen?", a: "The past", o: ["Shadow", "The past", "Future", "Backpack"] },
+            { q: "What has 88 keys but cannot open a single door?", a: "A Piano", o: ["Computer", "A Piano", "Hotel", "A Map"] },
+            { q: "What is brown and has a head and a tail but no legs?", a: "A Penny", o: ["A Snake", "A Worm", "A Penny", "A Log"] },
+            { q: "What gets whiter as it gets dirtier?", a: "A Chalkboard", o: ["A Shirt", "A Cloud", "A Chalkboard", "Milk"] },
+            { q: "What fruit is always sad?", a: "Blueberry", o: ["Apple", "Blueberry", "Orange", "Grape"] },
+            { q: "What kind of cup cannot hold water?", a: "Hiccup", o: ["Buttercup", "Hiccup", "Coffee Cup", "Teacup"] },
+            { q: "What can you keep after giving it away?", a: "A Promise", o: ["Money", "A Secret", "A Promise", "Advice"] },
+            { q: "What has a thumb and four fingers but no flesh?", a: "A Glove", o: ["A Skeleton", "A Statue", "A Glove", "A Hand"] },
+            { q: "What has many hearts but no other organs?", a: "Deck of Cards", o: ["A Tree", "Artichoke", "Deck of Cards", "A Cemetery"] },
+            { q: "What is the only thing you can lose and still have?", a: "Your Temper", o: ["Money", "Keys", "Your Temper", "Time"] },
+            { q: "What goes up but never comes down?", a: "Age", o: ["Age", "Smoke", "A Balloon", "Gas Prices"] },
+            { q: "What has one eye but cannot see?", a: "A Needle", o: ["A Storm", "A Potato", "A Needle", "A Cyclops"] },
+            { q: "What goes through cities and fields but never moves?", a: "A Road", o: ["A Car", "The Wind", "A Road", "A River"] },
+            { q: "What is easy to get into but hard to get out of?", a: "Trouble", o: ["A Bed", "A Car", "Trouble", "The Ocean"] },
+            { q: "What belongs to you but is used more by others?", a: "Your Name", o: ["Your Phone", "Your Name", "Your Money", "Your Voice"] },
+            { q: "What has a bottom at the top?", a: "Legs", o: ["A Mountain", "A Box", "Legs", "A Well"] },
+            { q: "What travels around the world but stays in one corner?", a: "A Stamp", o: ["A Plane", "A Stamp", "The Internet", "A Bird"] },
+            { q: "What begins with T, ends with T, and has T in it?", a: "A Teapot", o: ["A Talent", "A Teapot", "A Ticket", "A Toast"] },
+            { q: "What has a neck but no head?", a: "A Bottle", o: ["A Shirt", "A Bottle", "A Guitar", "A Snake"] },
+            { q: "What is full of holes but still holds water?", a: "A Sponge", o: ["A Sieve", "A Net", "A Sponge", "A Bucket"] },
+            { q: "What gets wetter as it dries?", a: "A Towel", o: ["A Sponge", "A Towel", "Water", "A Cloud"] },
+            { q: "What building has the most stories?", a: "Library", o: ["Skyscraper", "Hotel", "Library", "Museum"] },
+            { q: "What has a face and two hands but no arms or legs?", a: "A Clock", o: ["A Statue", "A Clock", "A Person", "A Watch"] },
+            { q: "What has to be broken before you can use it?", a: "An Egg", o: ["A Box", "An Egg", "A Lock", "A Glowstick"] },
+            { q: "What is black and white and read all over?", a: "A Newspaper", o: ["A Penguin", "A Newspaper", "A Zebra", "A Panda"] },
+            { q: "What month has 28 days?", a: "All of them", o: ["February", "March", "All of them", "August"] },
+            { q: "What can you catch but not throw?", a: "A Cold", o: ["A Ball", "A Cold", "A Fish", "A Plane"] },
+            { q: "What is so fragile that saying its name breaks it?", a: "Silence", o: ["Glass", "Silence", "Ice", "A Secret"] },
+            { q: "What has many teeth but cannot bite?", a: "A Comb", o: ["A Saw", "A Comb", "A Gear", "A Zipper"] },
+            { q: "What has many needles but cannot sew?", a: "A Pine Tree", o: ["A Cactus", "A Pine Tree", "A Porcupine", "A Clock"] },
+            { q: "What has a bed but never sleeps?", a: "A River", o: ["A Garden", "A Hospital", "A River", "A Truck"] },
+            { q: "What runs but has no legs?", a: "A River", o: ["A Car", "A River", "A Clock", "A Nose"] },
+            { q: "What can you break without touching it?", a: "Silence", o: ["A Promise", "Silence", "Glass", "Ice"] },
+            { q: "What has a bark but no bite?", a: "A Tree", o: ["A Dog", "A Tree", "A Seal", "A Log"] },
+            { q: "What has a spine but no bones?", a: "A Book", o: ["A Snake", "A Book", "A Cactus", "A Jellyfish"] },
+            { q: "What can you hold in your left hand but not in your right?", a: "Right Elbow", o: ["A Ball", "A Pen", "Right Elbow", "A Cup"] },
+            { q: "What is always coming but never arrives?", a: "Tomorrow", o: ["The Mail", "Tomorrow", "Success", "The Future"] },
+            { q: "What has a head but no hair?", a: "A Pin", o: ["A Snake", "A Pin", "A Coin", "A Matchstick"] },
+            { q: "What runs around the yard without moving?", a: "A Fence", o: ["A Dog", "A Fence", "A Road", "Grass"] },
+            { q: "What kind of room has no doors or windows?", a: "A Mushroom", o: ["A Cellar", "A Mushroom", "A Vault", "A Cave"] },
+            { q: "What is always hungry?", a: "Fire", o: ["A Baby", "Fire", "Time", "Knowledge"] },
+            { q: "What goes up and down but never moves?", a: "Stairs", o: ["An Elevator", "Stairs", "A Road", "Temperature"] },
+            { q: "What has one head, one foot, and four legs?", a: "A Bed", o: ["A Table", "A Bed", "A Chair", "A Horse"] },
+            { q: "What can be seen once in a minute, twice in a moment?", a: "The letter M", o: ["A Ghost", "The letter M", "Stars", "A shadow"] },
+            { q: "What is as big as an elephant but weighs nothing?", a: "Elephant shadow", o: ["A Cloud", "A Balloon", "Elephant shadow", "Air"] },
+            { q: "What has keys but no locks?", a: "A Piano", o: ["A Piano", "A House", "A Chest", "A Car"] },
+            { q: "What has a head but no brain?", a: "A Lettuce", o: ["A Lettuce", "A Snake", "A Hammer", "A Nail"] },
+            { q: "What is full of holes but still holds water?", a: "A Sponge", o: ["A Net", "A Sieve", "A Sponge", "A Bucket"] },
+            { q: "What has many rings but no fingers?", a: "A Tree", o: ["A Phone", "A Tree", "A Planet", "A Circus"] },
+            { q: "What has a mouth but cannot eat?", a: "A River", o: ["A Cave", "A River", "A Bottle", "A Bell"] },
+            { q: "What gets shorter as it grows older?", a: "A Candle", o: ["A Pencil", "A Candle", "A Tree", "A Man"] },
+            { q: "What can be shared only once?", a: "A Secret", o: ["Money", "Food", "A Secret", "Knowledge"] },
+            { q: "What has a heart of stone?", a: "A Statue", o: ["A Mountain", "A Statue", "A Peach", "A Robot"] },
+            { q: "What follows you wherever you go?", a: "Your Shadow", o: ["A Dog", "Your Shadow", "The Wind", "A Ghost"] },
+            { q: "What is always in front of you but can't be seen?", a: "The Future", o: ["The Future", "The Past", "Air", "Gravity"] },
+            { q: "What has a tail but no body?", a: "A Coin", o: ["A Snake", "A Coin", "A Comet", "A Rope"] },
+            { q: "What kind of tree can you carry in your hand?", a: "A Palm", o: ["A Pine", "A Palm", "An Oak", "A Bonsai"] },
+            { q: "What gets dirtier the whiter it becomes?", a: "A Chalkboard", o: ["A Car", "A Chalkboard", "A Shirt", "A Cloud"] },
+            { q: "What has many legs but cannot walk?", a: "A Table", o: ["A Chair", "A Table", "A Bed", "A Centipede"] },
+            { q: "What can go around the world in a second?", a: "Light", o: ["A Plane", "Light", "The Internet", "A Thought"] },
+            { q: "What is the end of everything?", a: "The letter G", o: ["Death", "The Universe", "The letter G", "Time"] },
+            { q: "What is at the center of Gravity?", a: "The letter V", o: ["The Earth", "A Core", "The letter V", "Weight"] },
+            { q: "What starts with P and ends with E and has thousands of letters?", a: "Post Office", o: ["A Book", "A Dictionary", "Post Office", "A Newspaper"] },
+            { q: "What has hands but cannot touch?", a: "A Clock", o: ["A Statue", "A Clock", "A Ghost", "A Baby"] },
+            { q: "What can you hear but not see?", a: "A Voice", o: ["Wind", "A Voice", "Music", "A Ghost"] },
+            { q: "What has no wings but can fly?", a: "Smoke", o: ["A Bird", "Smoke", "A Plane", "A Cloud"] },
+            { q: "What is harder to catch the faster you run?", a: "Your Breath", o: ["A Ball", "A Thief", "Your Breath", "Time"] },
+            { q: "What can you give but never receive?", a: "Advice", o: ["A Gift", "Advice", "A Cold", "Money"] },
+            { q: "What is full of keys but cannot open a lock?", a: "A Piano", o: ["A Keyboard", "A Piano", "A Janitor", "A Map"] },
+            { q: "What has four eyes but cannot see?", a: "Mississippi", o: ["A Storm", "A Potato", "Mississippi", "A Ghost"] },
+            { q: "What has cities but no houses?", a: "A Map", o: ["A Globe", "A Map", "A Dream", "A Painting"] },
+            { q: "What has mountains but no trees?", a: "A Map", o: ["A Globe", "A Map", "A Painting", "A Dream"] },
+            { q: "What has water but no fish?", a: "A Map", o: ["A Globe", "A Map", "A Painting", "A Dream"] },
+            { q: "What is so light even the strongest man can't hold?", a: "Breath", o: ["A Feather", "Breath", "Air", "Dust"] },
+            { q: "What can you catch but never throw?", a: "A Cold", o: ["A Ball", "A Cold", "A Fish", "A Plane"] },
+            { q: "What has an eye but no head?", a: "A Needle", o: ["A Storm", "A Potato", "A Needle", "A Hurricane"] },
+            { q: "What has a neck but no head?", a: "A Bottle", o: ["A Shirt", "A Bottle", "A Guitar", "A Snake"] },
+            { q: "What gets wetter the more it dries?", a: "A Towel", o: ["A Sponge", "A Towel", "Water", "A Cloud"] },
+            { q: "What is black and white and read all over?", a: "A Newspaper", o: ["A Penguin", "A Newspaper", "A Zebra", "A Panda"] },
+            { q: "What stays in one corner but travels the world?", a: "A Stamp", o: ["A Plane", "A Stamp", "The Internet", "A Bird"] },
+            { q: "What can fill a room but takes up no space?", a: "Light", o: ["Sound", "Air", "Light", "Smell"] },
+            { q: "What has many teeth but cannot bite?", a: "A Comb", o: ["A Saw", "A Comb", "A Gear", "A Zipper"] },
+            { q: "What building has the most stories?", a: "Library", o: ["Skyscraper", "Hotel", "Library", "Museum"] },
+            { q: "What month of the year has 28 days?", a: "All of them", o: ["February", "March", "All of them", "August"] },
+            { q: "What kind of room has no doors or windows?", a: "A Mushroom", o: ["A Cellar", "A Mushroom", "A Vault", "A Cave"] },
+            { q: "What is always hungry?", a: "Fire", o: ["A Baby", "Fire", "Time", "Knowledge"] },
+            { q: "What has words but never speaks?", a: "A Book", o: ["A Ghost", "A Book", "A Sign", "A Radio"] },
+            { q: "What has a thumb and four fingers but is not a hand?", a: "A Glove", o: ["A Glove", "A Robot", "A Statue", "A Monkey"] },
+            { q: "What is as big as an elephant but weighs nothing?", a: "Elephant shadow", o: ["A Cloud", "A Balloon", "Elephant shadow", "Air"] },
+            { q: "What starts with T, ends with T, and has T in it?", a: "A Teapot", o: ["A Talent", "A Teapot", "A Ticket", "A Toast"] },
+            { q: "What has a bark but no bite?", a: "A Tree", o: ["A Dog", "A Tree", "A Seal", "A Log"] },
+            { q: "What belongs to you but others use it more than you?", a: "Your Name", o: ["Your Money", "Your Name", "Your Phone", "Your Car"] },
+            { q: "What has cities but no houses; mountains but no trees; and water but no fish?", a: "A Map", o: ["A Globe", "A Map", "A Painting", "A Dream"] },
+            { q: "What can be seen once in a minute, twice in a moment?", a: "The letter M", o: ["A Ghost", "The letter M", "Stars", "A shadow"] },
+            { q: "What has a lot of eyes but cannot see?", a: "A Potato", o: ["A Storm", "A Potato", "A Net", "A Peacock"] },
+            { q: "What has a bed but never sleeps?", a: "A River", o: ["A Hospital", "A River", "A Garden", "A Truck"] },
+            { q: "What is always coming but never arrives?", a: "Tomorrow", o: ["The Mail", "Tomorrow", "Success", "The Future"] },
+            { q: "What has a thumb but no hand?", a: "A Mitten", o: ["A Glove", "A Mitten", "A Robot", "A Toy"] },
+            { q: "What has a spine but no bones?", a: "A Book", o: ["A Book", "A Jellyfish", "A Snake", "A Cactus"] },
+            { q: "What gets dirty when it’s white?", a: "A Chalkboard", o: ["A Car", "A Chalkboard", "A Shirt", "A Cloud"] },
+            { q: "What goes up but never comes down?", a: "Age", o: ["Age", "Smoke", "A Balloon", "Gas Prices"] },
+            { q: "What has many keys but can't open a single lock?", a: "A Piano", o: ["A Keyboard", "A Piano", "A Janitor", "A Map"] },
+            { q: "What has a neck but no head?", a: "A Bottle", o: ["A Shirt", "A Bottle", "A Guitar", "A Snake"] },
+            { q: "What can go around the world while staying in a corner?", a: "A Stamp", o: ["A Stamp", "A Plane", "The wind", "The sun"] },
+            { q: "What has many rings but no fingers?", a: "A Tree", o: ["A Planet", "A Tree", "A Phone", "A Circus"] },
+            { q: "What has a mouth but cannot eat?", a: "A River", o: ["A Cave", "A River", "A Bottle", "A Bell"] },
+            { q: "What kind of coat is always wet when you put it on?", a: "A coat of paint", o: ["A raincoat", "A coat of paint", "A fur coat", "A jacket"] },
+            { q: "What is always hungry?", a: "Fire", o: ["A baby", "Fire", "Time", "Knowledge"] },
+            { q: "What has no beginning, end, or middle?", a: "A circle", o: ["A rope", "A circle", "A road", "Time"] },
+            { q: "What has 13 hearts but no organs?", a: "Deck of Cards", o: ["A Tree", "Artichoke", "Deck of Cards", "A Cemetery"] },
+            { q: "What can run but never walks?", a: "A River", o: ["A Car", "A River", "A Clock", "A Nose"] },
+            { q: "What gets sharper the more you use it?", a: "Your Brain", o: ["A Knife", "Your Brain", "A Pencil", "A Saw"] },
+            { q: "What is so simple only children can do it?", a: "Growing up", o: ["Homework", "Playing", "Growing up", "Laughing"] },
+            { q: "What runs around the whole yard without moving?", a: "A Fence", o: ["A Dog", "A Fence", "A Road", "The grass"] },
+            { q: "What has a head but no brain?", a: "A Lettuce", o: ["A Lettuce", "A Snake", "A Hammer", "A Nail"] },
+            { q: "What has keys but no locks?", a: "A Piano", o: ["A Piano", "A House", "A Chest", "A Car"] },
+            { q: "What is always in front of you?", a: "The Future", o: ["The Past", "The Future", "Air", "Shadow"] },
+            { q: "What has a bed but never sleeps?", a: "A River", o: ["A River", "A Garden", "A Hospital", "A Truck"] },
+            { q: "What gets wetter as it dries?", a: "A Towel", o: ["A Towel", "Sponge", "Soap", "Cloud"] },
+            { q: "What has hands but no touch?", a: "A Clock", o: ["A Clock", "Statue", "Ghost", "Mirror"] },
+            { q: "What is black when clean?", a: "Chalkboard", o: ["Chalkboard", "Coal", "Tire", "Night"] },
+            { q: "What has teeth but no mouth?", a: "A Comb", o: ["A Comb", "Saw", "Gear", "Zipper"] },
+            { q: "What building has most stories?", a: "Library", o: ["Library", "Hotel", "Mall", "Tower"] },
+            { q: "What has eye but no sight?", a: "Needle", o: ["Needle", "Potato", "Storm", "Cyclops"] },
+            { q: "What belongs to you but others use it?", a: "Name", o: ["Name", "Money", "Phone", "Car"] },
+            { q: "What has cities but no people?", a: "A Map", o: ["A Map", "Globe", "Drawing", "Dream"] },
+            { q: "What is fragile to name?", a: "Silence", o: ["Silence", "Glass", "Bubble", "Promise"] },
+            { q: "What month has 28 days?", a: "All", o: ["Feb", "All", "Jan", "Dec"] },
+            { q: "What is full of holes but holds water?", a: "Sponge", o: ["Sponge", "Net", "Sieve", "Bucket"] },
+            { q: "What starts with E ends with E?", a: "Envelope", o: ["Envelope", "Eye", "Eagle", "Engine"] },
+            { q: "What goes up but never down?", a: "Age", o: ["Age", "Smoke", "Balloon", "Prices"] },
+            { q: "What has thumb but no hand?", a: "Mitten", o: ["Mitten", "Glove", "Robot", "Statue"] },
+            { q: "What can you catch but not throw?", a: "Cold", o: ["Cold", "Ball", "Fish", "Hint"] },
+            { q: "What has head and tail but no body?", a: "Coin", o: ["Coin", "Snake", "Comet", "Rope"] },
+            { q: "What can you break without touch?", a: "Promise", o: ["Promise", "Silence", "Glass", "Law"] },
+            { q: "What has neck but no head?", a: "Bottle", o: ["Bottle", "Shirt", "Guitar", "Snake"] },
+            { q: "What stays in corner travels world?", a: "Stamp", o: ["Stamp", "Plane", "Wind", "Mail"] },
+            { q: "What has teeth but no bite?", a: "Comb", o: ["Comb", "Saw", "Zipper", "Key"] },
+            { q: "What has bark but no bite?", a: "Tree", o: ["Tree", "Dog", "Seal", "Log"] },
+            { q: "What follows you but is gone at night?", a: "Shadow", o: ["Shadow", "Sun", "Dog", "Air"] },
+            { q: "What has spine but no bones?", a: "Book", o: ["Book", "Snake", "Jellyfish", "Cactus"] },
+            { q: "What gets dirtier as it gets white?", a: "Chalkboard", o: ["Chalkboard", "Shirt", "Car", "Cloud"] },
+            { q: "What can fill room but no space?", a: "Light", o: ["Light", "Sound", "Air", "Smoke"] },
+            { q: "What room has no doors?", a: "Mushroom", o: ["Mushroom", "Vault", "Cellar", "Cave"] },
+            { q: "What is always hungry?", a: "Fire", o: ["Fire", "Baby", "Time", "Knowledge"] },
+            { q: "What has no start or end?", a: "Circle", o: ["Circle", "Rope", "Road", "Time"] },
+            { q: "What has mouth but no food?", a: "River", o: ["River", "Bottle", "Cave", "Bell"] },
+            { q: "What coat is wet when worn?", a: "Paint", o: ["Paint", "Raincoat", "Fur", "Jacket"] },
+            { q: "What has legs but no walk?", a: "Table", o: ["Table", "Chair", "Bed", "Centipede"] },
+            { q: "What has thumb and 4 fingers?", a: "Glove", o: ["Glove", "Hand", "Monkey", "Robot"] },
+            { q: "What gets sharper with use?", a: "Brain", o: ["Brain", "Knife", "Pencil", "Saw"] },
+            { q: "What must be broken to use?", a: "Egg", o: ["Egg", "Lock", "Box", "Glowstick"] },
+            { q: "What is big as elephant weighs 0?", a: "Shadow", o: ["Shadow", "Cloud", "Balloon", "Air"] },
+            { q: "What starts with T ends with T?", a: "Teapot", o: ["Teapot", "Talent", "Ticket", "Toast"] },
+            { q: "What has 13 hearts?", a: "Cards", o: ["Cards", "Tree", "Artichoke", "Person"] },
+            { q: "What runs but no legs?", a: "River", o: ["River", "Car", "Nose", "Clock"] },
+            { q: "What belongs to you use by others?", a: "Name", o: ["Name", "Money", "Phone", "Car"] },
+            { q: "What travels world in corner?", a: "Stamp", o: ["Stamp", "Plane", "Wind", "Sun"] },
+            { q: "What month has 28 days?", a: "All", o: ["All", "Feb", "Jan", "Dec"] },
+            { q: "What has eye but no sight?", a: "Needle", o: ["Needle", "Storm", "Potato", "Cyclops"] },
+            { q: "What room has no window?", a: "Mushroom", o: ["Mushroom", "Vault", "Cellar", "Attic"] },
+            { q: "What is always coming?", a: "Tomorrow", o: ["Tomorrow", "Mail", "Future", "Success"] },
+            { q: "What has spine but no bone?", a: "Book", o: ["Book", "Snake", "Jellyfish", "Cactus"] },
+            { q: "What is black when clean?", a: "Chalkboard", o: ["Chalkboard", "Coal", "Tire", "Night"] },
+            { q: "What is full of holes holds water?", a: "Sponge", o: ["Sponge", "Net", "Sieve", "Bucket"] },
+            { q: "What has no legs but dances?", a: "Fire", o: ["Fire", "Leaf", "Smoke", "Ghost"] },
+            { q: "What has no voice tells story?", a: "Photo", o: ["Photo", "Book", "Movie", "Statue"] },
+            { q: "What has head but no hair?", a: "Pin", o: ["Pin", "Snake", "Coin", "Match"] }
+        ];
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        let puzzles = shuffle([...rawData]);
+        let currentQ = 0;
+
+        const audio = { 
+            tick: document.getElementById('snd-tick'), 
+            correct: document.getElementById('snd-correct'), 
+            wrong: document.getElementById('snd-wrong') 
+        };
+
+        function toggleMenu() { document.getElementById('side-menu').classList.toggle('hidden'); }
+        function showPage(id) { toggleMenu(); document.getElementById('page-'+id).style.display = 'block'; document.body.style.overflow = 'hidden'; }
+        function closeModal() { document.querySelectorAll('.page-modal').forEach(m=>m.style.display='none'); document.body.style.overflow = 'auto'; }
+
+        function render() {
+            const item = puzzles[currentQ];
+            document.getElementById('game-card').classList.remove('fade-out');
+            document.getElementById('q-counter').innerText = `CHALLENGE ${currentQ + 1} / ${puzzles.length}`;
+            document.getElementById('question').innerText = item.q;
+            
+            const box = document.getElementById('options-box');
+            box.innerHTML = '';
+            
+            const shuffledOptions = shuffle([...item.o]);
+            
+            shuffledOptions.forEach((opt) => {
+                const btn = document.createElement('button');
+                btn.className = "flex items-center p-5 rounded-2xl border-2 border-slate-100 bg-slate-50 hover:border-blue-300 transition-all font-bold text-slate-700 text-left active:scale-95";
+                btn.innerHTML = `<span class="w-8 h-8 flex items-center justify-center rounded-lg bg-white border border-slate-200 text-blue-600 mr-4 shrink-0">?</span><span class="flex-1">${opt}</span>`;
+                btn.onclick = () => handleChoice(opt, item.a);
+                box.appendChild(btn);
+            });
+        }
+
+        function handleChoice(selected, correct) {
+            const btns = document.querySelectorAll('#options-box button');
+            btns.forEach(b => b.onclick = null);
+            
+            const suspense = document.getElementById('suspense-msg');
+            const progress = document.getElementById('progress-bar');
+            suspense.classList.remove('hidden');
+            progress.style.transition = "width 3s linear";
+            progress.style.width = '100%';
+            audio.tick.play();
+
+            setTimeout(() => {
+                suspense.classList.add('hidden');
+                progress.style.transition = "none";
+                progress.style.width = '0%';
+                
+                btns.forEach(btn => {
+                    const text = btn.querySelector('.flex-1').innerText;
+                    if(text === correct) {
+                        btn.classList.add('winner-glow');
+                        audio.correct.play();
+                    } else if(text === selected && selected !== correct) {
+                        btn.classList.add('shake');
+                        btn.style.borderColor = '#ef4444';
+                        audio.wrong.play();
+                    }
+                });
+
+                setTimeout(() => {
+                    document.getElementById('game-card').classList.add('fade-out');
+                    setTimeout(() => {
+                        currentQ = (currentQ + 1) % puzzles.length;
+                        render();
+                    }, 400);
+                }, 2000);
+            }, 3000);
+        }
+
+        function share() {
+            const q = document.getElementById('question').innerText;
+            const text = `🧠 *Riddle Challenge!*%0A%0A"${q}"%0A%0A*Can you solve it?*%0A👇 Play here:%0A${window.location.href}`;
+            window.open(`https://wa.me/?text=${text}`, '_blank');
+        }
+
+        render();
+    </script>
+</body>
+</html>
